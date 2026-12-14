@@ -1,6 +1,6 @@
 import {inject, Injectable, signal} from '@angular/core';
 import {Functions, httpsCallable} from '@angular/fire/functions';
-import { ErrorService } from '../error/error.service';
+import { mapToFriendlyError } from '../error/error-mapper';
 
 interface ImageGenerationOutput {
   base64ImageResult: string;
@@ -10,7 +10,6 @@ interface ImageGenerationOutput {
   providedIn: 'root'
 })
 export class AiService {
-  private readonly errorService = inject(ErrorService);
   private readonly functions = inject(Functions);
 
   error = signal<string | null>(null);
@@ -28,7 +27,6 @@ export class AiService {
       if(!base64ImageResult) {
         const msg = 'We could not create an image from that. Try a simpler prompt or a different photo.';
         this.error.set(msg);
-        this.errorService.showError(msg);
         console.error("Firebase function response missing image data:", response);
         return "";
       }
@@ -38,11 +36,10 @@ export class AiService {
       return imageURL;
 
     }
-    catch (e: any) {
+    catch (e: unknown) {
       console.error('Firebase function call error: ', e);
-      const msg = e.message || 'Failed to generate content. Please try again.';
+      const msg = mapToFriendlyError(e, 'Failed to generate image. Please try again.');
       this.error.set(msg);
-      this.errorService.showError(msg);
       return "";
     }
   }

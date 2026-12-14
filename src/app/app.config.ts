@@ -1,7 +1,5 @@
 import {
   ApplicationConfig,
-  ErrorHandler,
-  inject,
   isDevMode,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection
@@ -13,8 +11,6 @@ import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { environment } from '../environments/environment.development';
 import { getAuth, provideAuth } from '@angular/fire/auth';
 import { getFirestore, provideFirestore } from '@angular/fire/firestore';
-import { ErrorService } from './services/core/error/error.service';
-import { mapToFriendlyError } from './services/core/error/error-mapper';
 import { getAnalytics, provideAnalytics } from '@angular/fire/analytics';
 import { connectFunctionsEmulator, getFunctions, provideFunctions } from '@angular/fire/functions';
 
@@ -26,18 +22,6 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
-    {
-      provide: ErrorHandler,
-      useFactory: () => ({
-        handleError: (err: unknown) => {
-          // Log full technical details for developers
-          console.error(err);
-          // Show a simple, user-friendly message
-          const errorService = inject(ErrorService);
-          errorService.showError(mapToFriendlyError(err));
-        }
-      } as ErrorHandler)
-    },
     provideFirebaseApp(() => app),
     provideAuth(() => getAuth()),
     provideFirestore(() => getFirestore()),
