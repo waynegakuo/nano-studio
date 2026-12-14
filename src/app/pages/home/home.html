@@ -15,7 +15,7 @@
 
   <div class="studio-grid">
     <!-- Left Column: Scene Composer -->
-    <section class="studio-card" aria-labelledby="composer-heading">
+    <section #composerSection class="studio-card composer-card" aria-labelledby="composer-heading">
       <div class="card-head">
         <div>
           <h2 id="composer-heading" class="card-head__title">Your product</h2>
@@ -152,7 +152,7 @@
     </section>
 
     <!-- Right Column: Studio Loupe & History -->
-    <section class="studio-card" aria-labelledby="result-heading">
+    <section #resultSection class="studio-card result-card" aria-labelledby="result-heading">
       <div class="card-head">
         <div>
           <h2 id="result-heading" class="card-head__title">Result</h2>
@@ -174,7 +174,7 @@
               </svg>
               <span>Download</span>
             </a>
-          } @else if (!viewingHistory() && !loading() && hasResult()) {
+          } @else if (!viewingHistory() && !loading() && !generationError() && hasResult()) {
             <a
               class="btn btn-secondary btn-compact"
               [href]="resultUrl()!"
@@ -195,6 +195,8 @@
             <span class="status-pill status-pill--live">Archive View</span>
           } @else if (loading()) {
             <span class="status-pill status-pill--live">Rendering…</span>
+          } @else if (generationError()) {
+            <span class="status-pill status-pill--danger">Error</span>
           } @else if (hasResult()) {
             <span class="status-pill status-pill--ready">Ready</span>
           } @else {
@@ -231,6 +233,34 @@
           <progress aria-label="Generating product visual" class="loading-spinner"></progress>
           <p class="loading-message">{{ loadingMessagesService.currentMessage() }}</p>
           <span class="loading-subtext">Composing studio lighting &amp; scene reflections…</span>
+        </div>
+      } @else if (generationError()) {
+        <div class="viewfinder viewfinder--error" role="alert" aria-live="assertive">
+          <div class="viewfinder__icon viewfinder__icon--danger" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 8v4M12 16h.01"/>
+            </svg>
+          </div>
+          <p class="viewfinder__error-title">Couldn't generate image</p>
+          <p class="viewfinder__error-message">{{ generationError() }}</p>
+          <div class="viewfinder__actions">
+            <button
+              type="button"
+              class="btn btn-secondary btn-compact"
+              [disabled]="!canGenerate()"
+              (click)="generate()"
+            >
+              Try again
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline btn-compact"
+              (click)="scrollToComposer()"
+            >
+              Edit prompt
+            </button>
+          </div>
         </div>
       } @else if (hasResult()) {
         <div class="viewfinder viewfinder--filled">

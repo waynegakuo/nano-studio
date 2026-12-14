@@ -52,6 +52,11 @@
   }
 }
 
+.composer-card,
+.result-card {
+  scroll-margin-block-start: 4.5rem;
+}
+
 .card-head {
   display: flex;
   align-items: flex-start;
@@ -164,34 +169,6 @@
 .quota-note--empty {
   color: var(--color-warning);
   font-weight: var(--fw-medium);
-}
-
-.viewfinder__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  border-radius: var(--radius-md);
-  background: var(--color-card);
-  color: var(--color-muted);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  margin-block-end: 0.4rem;
-}
-
-.viewfinder__empty-title {
-  margin: 0 0 0.15rem;
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: var(--fw-semibold);
-}
-
-.viewfinder__empty-sub {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-  max-inline-size: 34ch;
 }
 
 .loading-message {

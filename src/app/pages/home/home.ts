@@ -1,4 +1,13 @@
-import {ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID, signal} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  PLATFORM_ID,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser, NgOptimizedImage } from '@angular/common';
 import {PromptHistoryItem} from '../../models/prompt.model';
 import {AiService} from '../../services/core/ai/ai.service';
@@ -64,6 +73,11 @@ export class Home {
   // Generation state
   readonly loading = signal<boolean>(false);
   readonly resultUrl = signal<string | null>(null);
+  readonly generationError = signal<string | null>(null);
+
+  private readonly composerSection = viewChild<ElementRef<HTMLElement>>('composerSection');
+  private readonly resultSection = viewChild<ElementRef<HTMLElement>>('resultSection');
+  private readonly promptArea = viewChild<ElementRef<HTMLTextAreaElement>>('promptArea');
 
   platformId = inject(PLATFORM_ID);
 
@@ -95,7 +109,7 @@ export class Home {
   });
 
   readonly canGenerate = computed(() => this.base64Images().length > 0 && this.prompt().trim().length > 0 && !this.loading() && this.userDataService.canGenerateImage(this.authService.currentUser()));
-  readonly hasResult = computed(() => this.resultUrl() !== null);
+  readonly hasResult = computed(() => Boolean(this.resultUrl()));
 
   aiService = inject(AiService);
   loadingMessagesService = inject(LoadingMessagesService);
@@ -203,41 +217,106 @@ export class Home {
     if (!this.canGenerate()) return;
     this.loading.set(true);
     this.resultUrl.set(null);
+    this.generationError.set(null);
     // Clear history view so the new result is shown
     this.viewingHistory.set(false);
     this.historyImageBase64.set(null);
     this.activeHistoryItem.set(null);
+
+    // On mobile viewports, smoothly scroll to the result card as an immediate visual cue
+    this.scrollToResultOnMobile();
 
     // Start cycling through loading messages every second
     this.loadingMessagesService.startCycling();
 
     const currentPrompt = this.prompt().trim();
 
-    this.aiService.generateContent(this.prompt(), this.base64Images())
-      .then(async res => {
-        // Stop message cycling
-        this.loadingMessagesService.stopCycling();
+    try {
+      const res = await this.aiService.generateContent(this.prompt(), this.base64Images());
+      // Stop message cycling
+      this.loadingMessagesService.stopCycling();
 
-        // Increment image generations count for anonymous or signed-in user
-        this.userDataService.incrementImageGenerations(this.authService.currentUser());
+      if (!res) {
+        const message =
+          this.aiService.error() ?? 'Failed to generate image. Please try again.';
+        this.generationError.set(message);
+        this.loading.set(false);
+        return;
+      }
 
-        this.resultUrl.set(res);
+      // Increment image generations count for anonymous or signed-in user
+      this.userDataService.incrementImageGenerations(this.authService.currentUser());
+
+      this.resultUrl.set(res);
+      this.loading.set(false);
+      try {
         logEvent(this.fireAnalytics, 'image_generated');
-        this.loading.set(false);
+      } catch {
+        // Non-blocking analytics failure
+      }
 
-        // Persist prompt to user history via service
-        try {
-          await this.userPromptService.addPrompt(currentPrompt, res ?? undefined);
-        } catch (e) {
-          console.error('Failed to save prompt history:', e);
-        }
-      })
-      .catch(error => {
-        // Stop message cycling on error as well
-        this.loadingMessagesService.stopCycling();
-        this.loading.set(false);
-        console.error('Generation failed:', error);
-      })
+      // Persist prompt to user history via service
+      try {
+        await this.userPromptService.addPrompt(currentPrompt, res);
+      } catch (e) {
+        console.error('Failed to save prompt history:', e);
+      }
+    } catch (error: unknown) {
+      // Stop message cycling on error as well
+      this.loadingMessagesService.stopCycling();
+      const message =
+        this.aiService.error() ??
+        (error instanceof Error && error.message
+          ? error.message
+          : 'Failed to generate image. Please try again.');
+      this.generationError.set(message);
+      this.loading.set(false);
+      console.error('Generation failed:', error);
+    }
+  }
+
+  scrollToComposer(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    const target = this.composerSection()?.nativeElement;
+    const promptEl = this.promptArea()?.nativeElement;
+
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      const isMobileStackedLayout = !window.matchMedia('(min-width: 64rem)').matches;
+      if (isMobileStackedLayout && target) {
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+    }
+
+    promptEl?.focus({ preventScroll: true });
+  }
+
+  private scrollToResultOnMobile(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+
+    const isMobileStackedLayout = !window.matchMedia('(min-width: 64rem)').matches;
+    if (!isMobileStackedLayout) return;
+
+    const target = this.resultSection()?.nativeElement;
+    if (!target) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+
+    const scroll = () => {
+      target.scrollIntoView({ behavior, block: 'start' });
+    };
+
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(scroll);
+    } else {
+      scroll();
+    }
   }
 
   downloadResult(event: Event): void {
