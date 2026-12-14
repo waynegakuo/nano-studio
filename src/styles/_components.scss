@@ -172,11 +172,14 @@
   box-shadow: var(--shadow-md);
   color: var(--color-black);
   min-block-size: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
 
   @media (min-width: 64rem) {
     block-size: 100%;
+  }
+
+  @media (min-width: 64rem) and (min-height: 38rem) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 
@@ -384,7 +387,7 @@
   overflow-x: auto;
   padding-block-end: 0.15rem;
   scrollbar-gutter: stable;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
 }
 
 .preview-list__item {
@@ -672,10 +675,10 @@
   max-block-size: 15rem;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  overscroll-behavior: contain;
 
   @media (min-width: 64rem) and (min-height: 38rem) {
     max-block-size: none;
+    overscroll-behavior: contain;
   }
 }
 

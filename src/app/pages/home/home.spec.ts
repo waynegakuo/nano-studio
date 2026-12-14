@@ -3,6 +3,7 @@ import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { Analytics } from '@angular/fire/analytics';
 
 import { Home } from './home';
+import { HistoryPrompt } from '../../models/prompt.model';
 import { AiService } from '../../services/core/ai/ai.service';
 import { AuthService } from '../../services/core/auth/auth.service';
 import { UserDataService } from '../../services/core/user-data/user-data.service';
@@ -15,6 +16,7 @@ describe('Home', () => {
   let component: Home;
   let fixture: ComponentFixture<Home>;
   let aiError: ReturnType<typeof signal<string | null>>;
+  let isAuthed: ReturnType<typeof signal<boolean>>;
   let aiServiceMock: {
     error: ReturnType<typeof signal<string | null>>;
     resultImageURL: ReturnType<typeof signal<string | null>>;
@@ -26,7 +28,7 @@ describe('Home', () => {
     incrementImageGenerations: jasmine.Spy;
   };
   let userPromptServiceMock: {
-    prompts: ReturnType<typeof signal<never[]>>;
+    prompts: ReturnType<typeof signal<HistoryPrompt[]>>;
     loading: ReturnType<typeof signal<boolean>>;
     error: ReturnType<typeof signal<string | null>>;
     addPrompt: jasmine.Spy;
@@ -61,6 +63,7 @@ describe('Home', () => {
 
   beforeEach(async () => {
     aiError = signal<string | null>(null);
+    isAuthed = signal(false);
     aiServiceMock = {
       error: aiError,
       resultImageURL: signal<string | null>(null),
@@ -92,7 +95,7 @@ describe('Home', () => {
         {
           provide: AuthService,
           useValue: {
-            isAuthenticated: signal(false),
+            isAuthenticated: isAuthed,
             currentUser: signal(null),
           },
         },
@@ -244,5 +247,48 @@ describe('Home', () => {
 
     expect(scrollSpy).toHaveBeenCalledOnceWith({ behavior: 'smooth', block: 'start' });
     expect(focusSpy).toHaveBeenCalledOnceWith({ preventScroll: true });
+  });
+
+  it('does not trap vertical document scrolling inside cards, preview strip, or history on mobile viewports', async () => {
+    // Karma's headless viewport is 800x600 (< 64rem desktop breakpoint)
+    expect(window.matchMedia('(min-width: 64rem)').matches).toBeFalse();
+
+    component.filePreviewUrls.set(['data:image/png;base64,ZmFrZQ==']);
+    isAuthed.set(true);
+    userPromptServiceMock.prompts.set([
+      {
+        id: '1',
+        userId: 'u1',
+        prompt: 'Warm studio lighting',
+        createdAt: null,
+        updatedAt: null,
+        imageBase64: 'data:image/png;base64,ZmFrZQ==',
+      },
+    ]);
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const composerCard = host.querySelector('.composer-card') as HTMLElement;
+    const resultCard = host.querySelector('.result-card') as HTMLElement;
+    const previewList = host.querySelector('.preview-list') as HTMLElement;
+    const historyList = host.querySelector('.history') as HTMLElement;
+
+    expect(composerCard).not.toBeNull();
+    expect(resultCard).not.toBeNull();
+    expect(previewList).not.toBeNull();
+    expect(historyList).not.toBeNull();
+
+    const composerStyle = getComputedStyle(composerCard);
+    const resultStyle = getComputedStyle(resultCard);
+    const previewStyle = getComputedStyle(previewList);
+    const historyStyle = getComputedStyle(historyList);
+
+    expect(composerStyle.overflowY).toBe('visible');
+    expect(composerStyle.overscrollBehaviorY).toBe('auto');
+    expect(resultStyle.overflowY).toBe('visible');
+    expect(resultStyle.overscrollBehaviorY).toBe('auto');
+    expect(previewStyle.overscrollBehaviorY).toBe('auto');
+    expect(previewStyle.overscrollBehaviorX).toBe('contain');
+    expect(historyStyle.overscrollBehaviorY).toBe('auto');
   });
 });
