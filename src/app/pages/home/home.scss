@@ -10,34 +10,34 @@
   min-block-size: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: clamp(0.5rem, 1.2dvh, 1rem);
-  padding-block: clamp(0.5rem, 1.4dvh, 1.15rem) 0.45rem;
+  gap: clamp(0.45rem, 1dvh, 0.85rem);
+  padding-block: clamp(0.4rem, 1dvh, 0.9rem) 0.4rem;
 }
 
-/* Centered Editorial Hero — bold display scale while preserving single-viewport fit */
+/* Centered Editorial Hero — crisp display scale while preserving single-viewport fit */
 .hero {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: clamp(0.3rem, 0.7dvh, 0.55rem);
+  gap: clamp(0.25rem, 0.55dvh, 0.45rem);
 }
 
 .hero__title {
-  font-size: clamp(1.85rem, 1rem + min(2.2vw, 3.4dvh), 2.85rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.375rem, 0.9rem + min(1.25vw, 1.75dvh), 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.028em;
   font-weight: 800;
   color: var(--color-primary);
-  max-inline-size: 24ch;
+  max-inline-size: 44ch;
 }
 
 .hero__subtitle {
   margin: 0;
-  font-size: clamp(0.84375rem, 0.78rem + 0.3dvh, 1rem);
-  line-height: 1.4;
+  font-size: clamp(0.8125rem, 0.76rem + 0.22dvh, 0.9375rem);
+  line-height: 1.38;
   color: var(--color-muted);
-  max-inline-size: 62ch;
+  max-inline-size: 76ch;
 }
 
 .studio-grid {
@@ -88,7 +88,7 @@
 
 .upload-group {
   flex: 0.95 1 0%;
-  min-block-size: 0;
+  min-block-size: min-content;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -103,7 +103,7 @@
 
 .field-block--grow {
   flex: 1.05 1 0%;
-  min-block-size: 0;
+  min-block-size: min-content;
 
   .textarea {
     flex: 1 1 0%;

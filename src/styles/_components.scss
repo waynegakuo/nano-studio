@@ -156,7 +156,7 @@
   overflow-y: auto;
 
   @media (min-width: 64rem) and (min-height: 38rem) {
-    min-block-size: 3lh;
+    min-block-size: 2.5lh;
   }
 }
 
@@ -164,11 +164,11 @@
 .studio-card {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.65rem, 1.3dvh, 1.05rem);
+  gap: clamp(0.55rem, 1.15dvh, 0.95rem);
   background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: clamp(0.95rem, 1.75dvh, 1.35rem) clamp(1rem, 1.8vw, 1.4rem);
+  padding: clamp(0.85rem, 1.55dvh, 1.25rem) clamp(1rem, 1.8vw, 1.4rem);
   box-shadow: var(--shadow-md);
   color: var(--color-black);
   min-block-size: 0;
@@ -289,15 +289,15 @@
 /* Studio Upload Dropzone */
 .upload-dropzone {
   position: relative;
-  flex: 1 1 0%;
+  flex: 1 0 auto;
   min-block-size: 8.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: safe center;
   text-align: center;
-  gap: 0.5rem;
-  padding: clamp(1rem, 2dvh, 1.5rem) 1.25rem;
+  gap: 0.4rem;
+  padding: clamp(0.65rem, 1.4dvh, 1.25rem) 1.25rem;
   border-radius: var(--radius-lg);
   border: 1.5px dashed var(--color-border-strong);
   background-color: var(--color-surface);
@@ -306,7 +306,7 @@
   transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 
   @media (min-width: 64rem) and (min-height: 38rem) {
-    min-block-size: 6rem;
+    min-block-size: fit-content;
   }
 
   &:hover {
@@ -373,6 +373,7 @@
 
 .preview-list {
   display: flex;
+  flex-shrink: 0;
   gap: 0.5rem;
   overflow-x: auto;
   padding-block-end: 0.15rem;
