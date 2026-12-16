@@ -11,7 +11,7 @@
 
 ---
 
-Nano Studio is a web app that enables users to transform simple smartphone product photos into professional, culturally rich, and visually compelling marketing assets instantly. It uses Google's Gemini 3 Pro's Image model, dubbed as Nano Banana Pro to combine an uploaded product image with a detailed, text-based background prompt, to produce a high-quality, visually compelling image for marketing needs.
+Nano Studio is a web app that enables users to transform simple smartphone product photos into professional, culturally rich, and visually compelling marketing assets instantly. It uses Google's Gemini Nano Banana 3 image model to combine an uploaded product image with a detailed, text-based background prompt, to produce a high-quality, visually compelling image for marketing needs.
 </div>
 
 ## 🌟 About the App
@@ -23,13 +23,13 @@ Nano Studio aims to democratize high-quality product photography for Small and M
 ---
 
 ## How it works 🧠🖼️
-Nano Studio utilizes Google's "Nano Banana Pro" — the official Gemini 3 Pro's Image generation and editing model — to combine an uploaded product image with a detailed, text-based background prompt.
+Nano Studio utilizes Google's **Nano Banana 3** (`gemini-nano-banana-3`) — Gemini's image generation and editing model — to combine an uploaded product image with a detailed, text-based background prompt.
 
 - You upload one or more product snapshots 📷
 - You describe the desired background or vibe using natural language 📝
 - The model composes a studio-grade image that blends your product with an authentic, evocative backdrop in seconds ⚡
 
-"Nano Banana Pro" (Gemini 3 Pro's Image) uses conversational prompts to make consistent, high-quality edits to photos — changing colors, adding objects, altering textures, and more — while preserving realism and product integrity.
+**Nano Banana 3** uses conversational prompts to make consistent, high-quality edits to photos — changing colors, adding objects, altering textures, and more — while preserving realism and product integrity.
 
 ---
 
@@ -43,7 +43,7 @@ The core value proposition is the ability to generate studio-quality images with
 ---
 
 ## Features ✨
-- **AI-Powered Image Generation**: Utilizes Google's Gemini 3 Pro model to generate high-quality product images.
+- **AI-Powered Image Generation**: Utilizes Google's Gemini Nano Banana 3 model to generate high-quality product images.
 - **Multi-Image Upload**: Upload multiple product images at once — each image is sent to the AI model for richer, more accurate results.
 - **Prompt-Based Editing**: Users can describe the desired background and style using natural language.
 - **Quick Prompts**: Choose from preset styles (Studio, Soft, Noir, Vibrant) to instantly populate the prompt field.
@@ -58,7 +58,7 @@ The core value proposition is the ability to generate studio-quality images with
 The application's core logic is split between the frontend (Angular) and the backend (Firebase Functions with Genkit).
 
 ### 1. Backend: Genkit & Firebase Functions (`functions/src/index.ts`)
-The backend uses Genkit to define an AI flow that generates images and exposes it as a callable Firebase Function.
+The backend uses Genkit configured with `googleAI.model('gemini-nano-banana-3')` to define an AI flow that generates images and exposes it as a callable Firebase Function.
 
 **Genkit Flow Definition:**
 The `_generateImageFlowLogic` defines the AI workflow. It takes a prompt and an array of base64-encoded images, maps them into media parts, and passes all of them to the Gemini model alongside the text prompt.
@@ -516,7 +516,7 @@ Notes
 ---
 
 ## Notes on the model 🧩
-- "Nano Banana Pro" refers to Google's Gemini 3 Pro image generation and editing model.
+- **Nano Banana 3** (`gemini-nano-banana-3`) is the Gemini image generation and editing model configured in `functions/src/index.ts`.
 - It enables conversational edits like color changes, adding objects, or texture adjustments.
 - Supports multi-image input — all uploaded images are passed to the model simultaneously for richer context.
 - Ideal for product scenarios where consistency, speed, and visual accuracy matter.
